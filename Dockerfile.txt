@@ -1,0 +1,26 @@
+FROM php:8.2-fpm
+
+# Instalar dependencias
+RUN apt-get update && apt-get install -y \
+    git \
+    curl \
+    unzip \
+    && docker-php-ext-install pdo pdo_mysql
+
+# Instalar Composer
+COPY --from=composer:latest /usr/bin/composer /usr/bin/composer
+
+# Carpeta de trabajo
+WORKDIR /var/www
+
+# Copiar proyecto
+COPY . .
+
+# Permisos
+RUN chown -R www-data:www-data /var/www
+
+# Exponer puerto PHP-FPM
+EXPOSE 9000
+
+# IMPORTANTE
+CMD ["php-fpm"]
