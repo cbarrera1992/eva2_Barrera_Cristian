@@ -8,58 +8,82 @@ use Illuminate\Http\Request;
 class ClientController extends Controller
 {
     /**
-     * Display a listing of the resource.
+     * Listar clientes
      */
     public function index()
     {
-        //
+        return response()->json(Client::all(), 200);
     }
 
     /**
-     * Show the form for creating a new resource.
-     */
-    public function create()
-    {
-        //
-    }
-
-    /**
-     * Store a newly created resource in storage.
+     * Registrar cliente
      */
     public function store(Request $request)
     {
-        //
+        $validated = $request->validate([
+            'rut' => 'required|unique:clientes',
+            'nombre' => 'required',
+            'apellido' => 'required',
+            'email' => 'required|email|unique:clientes',
+            'telefono' => 'required'
+        ]);
+
+        $client = Client::create($validated);
+
+        return response()->json($client, 201);
     }
 
     /**
-     * Display the specified resource.
+     * Mostrar cliente por ID
      */
-    public function show(Client $client)
+    public function show($id)
     {
-        //
+        $client = Client::find($id);
+
+        if (!$client) {
+            return response()->json([
+                'message' => 'Cliente no encontrado'
+            ], 404);
+        }
+
+        return response()->json($client, 200);
     }
 
     /**
-     * Show the form for editing the specified resource.
+     * Actualizar cliente
      */
-    public function edit(Client $client)
+    public function update(Request $request, $id)
     {
-        //
+        $client = Client::find($id);
+
+        if (!$client) {
+            return response()->json([
+                'message' => 'Cliente no encontrado'
+            ], 404);
+        }
+
+        $client->update($request->all());
+
+        return response()->json($client, 200);
     }
 
     /**
-     * Update the specified resource in storage.
+     * Eliminar cliente
      */
-    public function update(Request $request, Client $client)
+    public function destroy($id)
     {
-        //
-    }
+        $client = Client::find($id);
 
-    /**
-     * Remove the specified resource from storage.
-     */
-    public function destroy(Client $client)
-    {
-        //
+        if (!$client) {
+            return response()->json([
+                'message' => 'Cliente no encontrado'
+            ], 404);
+        }
+
+        $client->delete();
+
+        return response()->json([
+            'message' => 'Cliente eliminado'
+        ], 200);
     }
 }
